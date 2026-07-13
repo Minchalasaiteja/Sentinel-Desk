@@ -1,0 +1,268 @@
+─────────────────────────────────────────────────────────────────────────────
+COLUMNS (36 total)
+─────────────────────────────────────────────────────────────────────────────
+
+── Ticket Identity ───────────────────────────────────────────────────────────
+
+1.  ticket_id
+    Unique identifier for each IT service desk ticket.
+    Format: TKT-XXXXXXXX.
+
+2.  ticket_raised_datetime
+    Date and hour at which the ticket was created in the ITSM system.
+    Format: YYYY-MM-DD HH:00. Spans 2021–2024.
+
+3.  ticket_priority
+    Urgency and business impact classification assigned at ticket creation,
+    which also determines the applicable SLA resolution target.
+    Values: P1 – Critical | P2 – High | P3 – Medium | P4 – Low
+    P1 tickets carry a 1-hour SLA; P4 tickets carry a 72-hour SLA. Despite
+    the tighter window, P1 tickets are often resolved faster due to immediate
+    war-room mobilisation; medium-priority tickets frequently breach because
+    they lack the same urgency escalation mechanism.
+
+── Ticket Classification ─────────────────────────────────────────────────────
+
+4.  incident_category
+    The functional technology domain of the reported issue.
+    Values: Application | Infrastructure | Network & Connectivity |
+            End-User Device | Security & Access | Data & Reporting |
+            Voice & Communications | Identity & Access Management
+    Application and Infrastructure tickets tend to have the highest average
+    resolution times due to complexity.
+
+5.  affected_system_criticality
+    Business criticality tier of the system or service affected by the
+    incident, as defined in the bank's Configuration Management Database (CMDB).
+    Values: Tier 1 – Mission Critical | Tier 2 – Business Critical |
+            Tier 3 – Supporting | Tier 4 – Administrative
+    Tier 1 systems (core banking, payments) attract the most complex fixes and
+    require change approval, making SLA adherence harder.
+
+6.  affected_application
+    The specific banking application or platform affected by the incident.
+    Values: Core Banking Platform | Payments Processing | Internet / Mobile
+            Banking | Trading Platform | Risk & Compliance System |
+            HR & Payroll System | Email & Collaboration | Branch Network /
+            POS | Data Warehouse | Regulatory Reporting System
+
+7.  is_recurring_issue
+    Whether the ticket has been identified as a repeat occurrence of a
+    previously seen issue (i.e., this problem has recurred without a permanent
+    fix being deployed).
+    Values: Yes | No
+    Recurring issues indicate unresolved root causes and are associated with
+    longer resolution times and higher breach rates.
+
+8.  is_related_to_recent_change
+    Whether the incident has been linked in the ITSM system to a change
+    (deployment, configuration update, or patch) implemented in the prior 48
+    hours. Change-related incidents often require rollback coordination.
+    Values: Yes | No
+
+── Workload and Routing ─────────────────────────────────────────────────────
+
+9.  assigned_team
+    The support team to which the ticket was routed.
+    Values: L1 – Service Desk | L2 – Desktop & Infrastructure |
+            L3 – Platform Engineering | Network Operations Centre |
+            Security Operations | Application Support | Vendor Managed
+    L1 Service Desk (37.9 % breach) and Vendor Managed (31.6 %) have the
+    highest breach rates; L3 Platform Engineering (17.3 %) the lowest,
+    reflecting specialist capability and direct system access.
+
+10. team_open_ticket_count_at_assignment
+    Number of open tickets already in the assigned team's queue at the moment
+    this ticket was assigned. A proxy for team workload pressure — deep queues
+    correlate with slower response and higher breach likelihood.
+    Range: 1–300.
+
+11. is_auto_assigned
+    Whether the ticket was automatically routed to a team by the ITSM
+    triage engine (Yes) or was manually routed by a dispatcher (No).
+    Values: Yes | No
+    Auto-assigned tickets are more common for low-priority tickets but carry
+    slightly higher breach risk due to potential mis-routing.
+
+12. first_response_time_mins
+    Number of minutes between the ticket being raised and the first recorded
+    meaningful response (acknowledgement, diagnosis attempt, or customer
+    update) from the assigned team. Slow first response is a strong predictor
+    of eventual SLA breach.
+    Range: 1–600 minutes.
+
+13. initial_diagnosis_confidence
+    The assigned engineer's self-assessed confidence in their initial
+    diagnosis of the root cause, on a 1–5 scale captured at ticket assignment.
+    Low confidence (1–2) indicates ambiguous or novel issues likely to require
+    extended investigation.
+    Scale: 1 (Very Low) to 5 (Very High).
+
+── Complexity ────────────────────────────────────────────────────────────────
+
+14. num_affected_users
+    Total number of bank employees or systems estimated to be affected by
+    the incident at the time of ticket creation.
+    Range: 1–50,000.
+
+15. num_systems_involved
+    Number of distinct IT systems or components that are implicated in the
+    incident (e.g., a network issue affecting a database, application server,
+    and monitoring tool counts as 3). Higher counts increase resolution
+    complexity and inter-team coordination requirements.
+    Range: 1–12.
+
+16. requires_vendor_involvement
+    Whether the resolution of this ticket is expected to require involvement
+    from an external software or hardware vendor (e.g., raising a vendor
+    support case, awaiting a vendor patch, or dispatching a field engineer).
+    Values: Yes | No
+    Vendor dependency is the single strongest breach predictor:
+    37.2 % breach (Yes) vs 23.8 % (No), reflecting external SLA dependency
+    and coordination delays.
+
+17. requires_change_approval
+    Whether a formal Change Advisory Board (CAB) or emergency change approval
+    is needed before the fix can be implemented in production. Change approval
+    introduces scheduling delays and mandatory testing windows.
+    Values: Yes | No
+    Breach rate: 36.9 % (Yes) vs 24.0 % (No).
+
+18. workaround_available
+    Whether a temporary workaround (e.g., a manual process, alternative
+    routing, or configuration tweak) exists that can restore service while
+    the permanent fix is developed.
+    Values: Yes | No
+    The most protective operational factor: 17.5 % breach (Yes) vs
+    36.7 % (No, no workaround).
+
+19. known_issue_flag
+    Whether the ticket matches a record in the bank's known error database —
+    an issue whose root cause is understood and for which a fix or workaround
+    is documented, even if not yet permanently resolved.
+    Values: Yes | No
+    Known issues can be resolved faster using documented procedures.
+
+── Timing ────────────────────────────────────────────────────────────────────
+
+20. is_outside_business_hours
+    Whether the ticket was raised outside standard business hours (before
+    08:00 or after 18:00 on weekdays, or on weekends).
+    Values: Yes | No
+    Out-of-hours tickets have fewer staff available: 29.6 % breach vs
+    21.3 % during business hours.
+
+21. is_end_of_month
+    Whether the ticket was raised during the financial close window
+    (days 25–28 of the current month or days 1–3 of the following month),
+    when IT teams face higher demand from finance users running month-end
+    processes.
+    Values: Yes | No
+
+22. is_regulatory_reporting_period
+    Whether the ticket was raised during a quarter-end or year-end regulatory
+    reporting window (approximately the last 8 days of each quarter and first
+    3 days of the following). Regulatory deadlines constrain change windows
+    and divert specialist IT resource to reporting support.
+    Values: Yes | No. Breach rate: 37.3 % (Yes) vs 25.4 % (No).
+
+23. is_near_maintenance_window
+    Whether the ticket was raised within 24 hours before or after a planned
+    maintenance window, when systems may be in a transitional state and senior
+    engineers are pre-occupied.
+    Values: Yes | No
+
+24. day_of_week
+    Day of the week on which the ticket was raised.
+    Values: Monday | Tuesday | Wednesday | Thursday | Friday |
+            Saturday | Sunday
+    Weekend tickets experience higher breach rates due to reduced staffing.
+
+── Regulatory and Business Impact ───────────────────────────────────────────
+
+25. is_regulatory_impacting
+    Whether the incident has been assessed as potentially impacting the bank's
+    ability to meet a regulatory obligation (e.g., FCA reporting, PRA capital
+    adequacy data, SWIFT payment settlement deadlines).
+    Values: Yes | No
+    Paradoxically, regulatory-impacting tickets sometimes resolve faster due to
+    executive prioritisation, but they also concentrate specialist resource.
+
+26. has_customer_impact
+    Whether the incident is causing degradation or loss of service for retail
+    or business customers (e.g., internet banking outage, payment failures,
+    branch POS downtime).
+    Values: Yes | No
+
+27. is_major_incident_linked
+    Whether this ticket has been formally linked to a declared Major Incident
+    (MI) — a P1-level event requiring a dedicated incident commander and
+    cross-functional war room. MI-linked tickets often have complex multi-team
+    dependencies driving breach.
+    Values: Yes | No. Breach rate: 34.9 % (Yes) vs 25.9 % (No).
+
+── Resolution History ────────────────────────────────────────────────────────
+
+28. prior_similar_incidents_last_30d
+    Number of tickets with a matching incident category and affected
+    application that were raised in the 30 days before this ticket. High
+    counts suggest a persistent underlying issue generating repeated
+    incidents, often without a permanent fix.
+    Range: 0–15.
+
+29. avg_resolution_hours_this_category
+    Historical average resolution time (hours) for tickets in the same
+    incident category, calculated from the preceding 6 months of ITSM data.
+    Provides a baseline expected resolution duration for this ticket type.
+    Range: 0.5–200 hours.
+
+30. previous_breach_on_same_system_last_90d
+    Whether any ticket on the same affected application experienced an SLA
+    breach in the 90 days before this ticket was raised. Indicates a
+    systemically difficult support environment for that application.
+    Values: Yes | No
+
+── Agent and Support Context ─────────────────────────────────────────────────
+
+31. assigned_agent_experience_years
+    Number of years of IT support experience held by the engineer to whom
+    the ticket is directly assigned. More experienced agents typically resolve
+    tickets faster through pattern recognition and deeper technical knowledge.
+    Range: 0.3–25 years.
+
+32. agent_active_ticket_load
+    Number of other open tickets currently assigned to the same agent at
+    the time this ticket is assigned. High concurrent load (> 12 tickets)
+    reduces per-ticket attention and increases breach risk.
+    Range: 1–35.
+
+33. kb_article_matched
+    Whether a relevant Knowledge Base (KB) article was found and linked to
+    the ticket during the initial triage step, providing the agent with a
+    documented resolution path.
+    Values: Yes | No. Breach rate: 23.2 % (matched) vs 33.2 % (not matched).
+
+34. remote_diagnostic_completed
+    Whether the assigned agent completed a remote diagnostic session
+    (e.g., screen share, log collection, remote desktop) before attempting
+    a resolution. Remote diagnostics reduce resolution time by confirming the
+    root cause before fix attempts.
+    Values: Yes | No
+
+── SLA Definition ────────────────────────────────────────────────────────────
+
+35. sla_target_hours
+    The agreed maximum resolution time in hours for this ticket, determined
+    by the ticket priority at creation time.
+    Values: 1 (P1 – Critical) | 4 (P2 – High) | 24 (P3 – Medium) |
+            72 (P4 – Low)
+
+36. sla_breached
+    Binary outcome variable.
+    1 = The ticket was not resolved (or formally closed with a fix in place)
+        within the sla_target_hours window from ticket_raised_datetime.
+        This triggers a regulatory reporting requirement under the bank's
+        operational resilience framework if the affected system is Tier 1 or
+        Tier 2.
+    0 = The ticket was resolved within the agreed SLA window.
+    Overall rate : ~27.1 %
